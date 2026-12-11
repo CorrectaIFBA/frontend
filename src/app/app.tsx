@@ -3,6 +3,7 @@ import { RouterProvider } from '@tanstack/react-router'
 import { router } from '@/app/router'
 import { useSessionSync } from '@/app/use-session-sync'
 import { queryClient } from '@/shared/api/query-client'
+import type { RosterOrder } from '@/shared/api/sessions'
 import { ThemeProvider } from '@/shared/lib/theme-provider'
 import { Toaster } from '@/shared/ui/sonner'
 
@@ -17,6 +18,8 @@ declare module '@tanstack/react-router' {
   interface HistoryState {
     /** Set by the submissions table, so the student's submission page can name the student. */
     studentName?: string
+    /** Set by the submissions table, so the submission page steps through students in the table's order. */
+    rosterOrder?: RosterOrder
   }
 }
 

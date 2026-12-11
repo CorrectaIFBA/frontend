@@ -26,7 +26,7 @@ export function SubmissionsBoard({ assessment }: SubmissionsBoardProps) {
   const open = useRosterTable(assessment.id, 'OPEN')
   const [inspected, setInspected] = useState<RosterEntry | null>(null)
   const [graded, setGraded] = useState<RosterEntry | null>(null)
-  const openSubmission = useOpenSubmission(assessment)
+  const openSubmission = useOpenSubmission(assessment, { sort: finished.sort, dir: finished.dir, search: term || undefined })
   const options = { assessment, canAct: cohort.status === 'ACTIVE', onInspect: setInspected }
   const finishedColumns = useFinishedColumns({ ...options, onOpen: openSubmission, onGrade: setGraded })
   const openColumns = useOpenColumns(options)

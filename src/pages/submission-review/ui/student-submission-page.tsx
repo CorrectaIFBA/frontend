@@ -7,7 +7,9 @@ import { AccountAvatar } from '@/entities/profile'
 import { GradeSheet } from '@/features/grade-attempt'
 import { GradeTotal, summarizeGrades } from '@/entities/grade'
 import { ReviewBackLink } from '@/pages/submission-review/ui/review-back-link'
+import { useSubmissionSteps } from '@/pages/submission-review/model/use-submission-steps'
 import { ReviewNotice } from '@/pages/submission-review/ui/review-notice'
+import { SubmissionStepLink } from '@/pages/submission-review/ui/submission-step-link'
 import { assessmentBySlugQueryOptions, questionsQueryOptions } from '@/shared/api/assessments'
 import { cohortAddress } from '@/shared/api/cohorts'
 import { errorMessage } from '@/shared/api/errors'
@@ -22,13 +24,15 @@ const route = getRouteApi('/_app/classes/$cohortRef/activities/$assessmentSlug/s
 /*
   One student's attempt, for the cohort's faculty: the code handed in for
   each question, beside every test case with its input and expected output,
-  evaluation cases included. The student's name comes from the submissions
-  table that opened the page; a pasted link shows a generic label.
+  evaluation cases included. Arrows beside the student step to the previous
+  and next finished attempts, in the order of the submissions table that
+  opened the page, keeping the open question.
 */
 export function StudentSubmissionPage() {
   const { assessmentSlug, sessionId } = route.useParams()
   const { question: questionSlug } = route.useSearch()
   const studentName = useRouterState({ select: (state) => state.location.state.studentName })
+  const rosterOrder = useRouterState({ select: (state) => state.location.state.rosterOrder })
   const { cohort, isFaculty } = useCohortView()
   const assessment = useQuery(assessmentBySlugQueryOptions(cohort.id, assessmentSlug))
   const assessmentId = assessment.data?.id ?? ''
@@ -41,6 +45,7 @@ export function StudentSubmissionPage() {
   })
   const results = useSubmissionResults(assessmentId, studentProfileId, workspaces.data, Boolean(studentProfileId))
   const params = { cohortRef: cohortAddress(cohort), assessmentSlug }
+  const steps = useSubmissionSteps(isFaculty ? assessmentId : '', sessionId, rosterOrder)
   const [isGrading, setIsGrading] = useState(false)
   const grades = useQuery({ ...studentGradesQueryOptions(assessmentId, studentProfileId ?? ''), enabled: Boolean(studentProfileId) })
 
@@ -50,7 +55,8 @@ export function StudentSubmissionPage() {
   if (error) return <ReviewNotice message={errorMessage(error)} />
   if (!assessment.data || !session.data || !questions.data || !workspaces.data) return <SolveSkeleton />
 
-  const name = studentName ?? 'Estudante'
+  const name = steps.current?.displayName ?? studentName ?? 'Estudante'
+  const stepProps = { params, questionSlug, rosterOrder: steps.order }
 
   return (
     <>
@@ -74,11 +80,20 @@ export function StudentSubmissionPage() {
         backLink={<ReviewBackLink label="Envios" params={params} to="/classes/$cohortRef/activities/$assessmentSlug/sessions" />}
         owner={
           <>
+            <SubmissionStepLink direction="previous" entry={steps.previous} {...stepProps} />
             <AccountAvatar className="size-6 shrink-0" name={name} type="STUDENT" variant="soft" />
             <span className="truncate font-medium">{name}</span>
+            {steps.position !== null ? (
+              <span className="shrink-0 text-muted-foreground text-xs tabular-nums">
+                {steps.position} de {steps.total}
+              </span>
+            ) : null}
+            <SubmissionStepLink direction="next" entry={steps.next} {...stepProps} />
           </>
         }
         grades={grades.data}
+        // One student's review does not carry its open items over to the next student.
+        key={sessionId}
         questionSlug={questionSlug}
         results={results.data}
         questions={questions.data}

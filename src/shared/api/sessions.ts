@@ -1,6 +1,6 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { type Assessment, assessmentKeys, assessmentRequest } from '@/shared/api/assessments'
-import { type Paged, type Pagination, toQuery } from '@/shared/api/directory'
+import { type Paged, type Pagination, type SortDirection, toQuery } from '@/shared/api/directory'
 import { queryClient } from '@/shared/api/query-client'
 
 /*
@@ -64,6 +64,9 @@ export type RosterGroup = 'FINISHED' | 'OPEN'
 export const ROSTER_SORT_FIELDS = ['name', 'startedAt', 'finishedAt', 'elapsedSeconds', 'openSeconds', 'attempt'] as const
 
 export type RosterSortField = (typeof ROSTER_SORT_FIELDS)[number]
+
+/** How the finished roster was ordered and filtered when a submission was opened from it. */
+export type RosterOrder = { sort: RosterSortField; dir: SortDirection; search?: string }
 
 /** One student of the cohort against an activity, with the session once it exists. */
 export type RosterEntry = {
