@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { formatDuration, LateStatus, SessionStatus } from '@/entities/session'
+import { formatDuration, SessionStatus } from '@/entities/session'
 import { type Assessment, DEFAULT_PARAMETERS } from '@/shared/api/assessments'
 import { errorMessage } from '@/shared/api/errors'
 import { mySessionQueryOptions } from '@/shared/api/sessions'
@@ -38,8 +38,7 @@ export function FinishedSession({ assessment }: { assessment: Assessment }) {
       <PanelHeading
         action={
           <div className="flex items-center gap-1.5">
-            {summary.late ? <LateStatus /> : null}
-            <SessionStatus state={summary.state} />
+            <SessionStatus isLate={summary.late} state={summary.state} />
           </div>
         }
         title="Sua tentativa"

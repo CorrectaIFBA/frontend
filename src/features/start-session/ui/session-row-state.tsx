@@ -1,4 +1,4 @@
-import { useRemaining, LateStatus, Remaining, SessionStatus } from '@/entities/session'
+import { useRemaining, Remaining, SessionStatus } from '@/entities/session'
 import type { Assessment } from '@/shared/api/assessments'
 
 /*
@@ -13,8 +13,7 @@ export function SessionRowState({ assessment }: { assessment: Assessment }) {
 
   return (
     <>
-      <SessionStatus state={session.state} />
-      {session.late ? <LateStatus /> : null}
+      <SessionStatus isLate={session.late} state={session.state} />
       {remaining !== null ? (
         <span className="text-muted-foreground text-xs">
           restam <Remaining ms={remaining} />

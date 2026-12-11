@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { Play } from 'lucide-react'
-import { useRemaining, LateStatus, Remaining, SessionStatus } from '@/entities/session'
+import { useRemaining, Remaining, SessionStatus } from '@/entities/session'
 import { type Cohort, cohortAddress } from '@/shared/api/cohorts'
 import type { Session } from '@/shared/api/sessions'
 import { dateTimeFormat } from '@/shared/lib/date-format'
@@ -29,8 +29,7 @@ export function AttemptRow({ session, cohort }: { session: Session; cohort: Coho
           ) : (
             <span className="font-medium text-[14px]">{session.assessmentTitle}</span>
           )}
-          <SessionStatus state={session.state} />
-          {session.late ? <LateStatus /> : null}
+          <SessionStatus isLate={session.late} state={session.state} />
         </div>
         <p className="text-muted-foreground text-xs">
           {cohort ? `${cohort.name} · ` : ''}
