@@ -4,6 +4,7 @@ import { IconAction } from '@/pages/activity-sessions/ui/icon-action'
 import { TimeDialog } from '@/pages/activity-sessions/ui/time-dialog'
 import { WorkspaceAction } from '@/pages/activity-sessions/ui/workspace-action'
 import type { Assessment } from '@/shared/api/assessments'
+import { invalidateGrades } from '@/shared/api/grades'
 import { reopenSession, type Session } from '@/shared/api/sessions'
 
 export type FinishedActionsProps = {
@@ -28,9 +29,13 @@ export function FinishedActions({ session, name, assessment, canAct, onInspect, 
     >
       {canReopen ? (
         <TimeDialog
-          action={(change) => reopenSession(assessment.id, session.id, change)}
+          action={async (change) => {
+            await reopenSession(assessment.id, session.id, change)
+            if (change.clearGrades) await invalidateGrades(assessment.id)
+          }}
           confirmLabel="Reabrir"
           defaultMinutes={minutesLeftWhenStopped(session)}
+          clearsGradesOf={name}
           description={`${name} volta para a atividade com estes minutos, contados a partir de agora. Conta como uma nova tentativa.`}
           successMessage="Tentativa reaberta."
           title="Reabrir a tentativa?"

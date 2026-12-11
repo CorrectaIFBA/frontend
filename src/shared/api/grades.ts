@@ -73,6 +73,9 @@ export const studentGradeLogsQueryOptions = (assessmentId: string, studentProfil
     queryFn: ({ signal }) => assessmentRequest<GradeLog[]>(`${studentPath(assessmentId, studentProfileId)}/logs`, { signal }),
   })
 
+/** Has every grade of the activity asked for afresh, such as after they were cleared on the server. */
+export const invalidateGrades = (assessmentId: string) => queryClient.invalidateQueries({ queryKey: gradeKeys.all(assessmentId) })
+
 /** Creates the question's grade on the first call and replaces it afterwards; every call is logged. */
 export async function gradeQuestion(assessmentId: string, questionId: string, studentProfileId: string, body: GradeBody) {
   const grade = await assessmentRequest<QuestionGrade>(

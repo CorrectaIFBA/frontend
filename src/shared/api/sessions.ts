@@ -78,7 +78,8 @@ export type RosterEntry = {
   session: Session | null
 }
 
-export type SessionTimeChange = { extraMinutes: number; reason?: string }
+/** `clearGrades` applies to a reopening only: the student's grades are cleared with it. */
+export type SessionTimeChange = { extraMinutes: number; reason?: string; clearGrades?: boolean }
 
 export const sessionKeys = {
   all: ['sessions'] as const,

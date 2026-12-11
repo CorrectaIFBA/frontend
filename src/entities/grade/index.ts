@@ -1,4 +1,5 @@
 export { gradeFormat } from './lib/grade-format'
 export { summarizeGrades } from './lib/summarize-grades'
 export type { GradeSummary } from './lib/summarize-grades'
+export { ClearGradesOption } from './ui/clear-grades-option'
 export { GradeTotal } from './ui/grade-total'
