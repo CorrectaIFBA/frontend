@@ -416,3 +416,85 @@ export async function reorderTestcases(assessmentId: string, questionId: string,
     })
   )
 }
+
+/** A requirement the LLM evaluation checks the answers of a question against. Faculty only. */
+export type Criterion = {
+  id: string
+  questionId: string
+  /** Short name, in up to 10 words; shown in place of the description. */
+  title: string
+  /** The requirement the LLM evaluation reads. */
+  description: string
+  /** Relative: a criterion's share of the question's grade is its weight over the sum of all weights. */
+  weight: number
+  createdAt: string
+  updatedAt: string
+}
+
+export type CriterionBody = {
+  title: string
+  description: string
+  weight: number
+}
+
+export const criterionKeys = {
+  list: (assessmentId: string, questionId: string) =>
+    [...questionKeys.list(assessmentId), questionId, 'criteria'] as const,
+}
+
+const criteriaPath = (assessmentId: string, questionId: string) =>
+  `/assessments/${assessmentId}/questions/${questionId}/criteria`
+
+/** Ordered by creation date. */
+export const criteriaQueryOptions = (assessmentId: string, questionId: string) =>
+  queryOptions({
+    queryKey: criterionKeys.list(assessmentId, questionId),
+    queryFn: ({ signal }) => assessmentRequest<Criterion[]>(criteriaPath(assessmentId, questionId), { signal }),
+  })
+
+async function criteriaChanged<T>(assessmentId: string, questionId: string, request: Promise<T>) {
+  try {
+    return await request
+  } finally {
+    await queryClient.invalidateQueries({ queryKey: criterionKeys.list(assessmentId, questionId) })
+  }
+}
+
+export const createCriterion = (assessmentId: string, questionId: string, body: CriterionBody) =>
+  criteriaChanged(
+    assessmentId,
+    questionId,
+    assessmentRequest<Criterion>(criteriaPath(assessmentId, questionId), { method: 'POST', body })
+  )
+
+export const editCriterion = (assessmentId: string, criterion: Criterion, body: CriterionBody) =>
+  criteriaChanged(
+    assessmentId,
+    criterion.questionId,
+    assessmentRequest<Criterion>(`${criteriaPath(assessmentId, criterion.questionId)}/${criterion.id}/edit`, {
+      method: 'POST',
+      body,
+    })
+  )
+
+/** Sets each listed criterion to its own weight in one request. */
+export const editCriterionWeights = (
+  assessmentId: string,
+  questionId: string,
+  weights: { id: string; weight: number }[]
+) =>
+  criteriaChanged(
+    assessmentId,
+    questionId,
+    assessmentRequest<Criterion[]>(`${criteriaPath(assessmentId, questionId)}/bulk-edit`, {
+      method: 'POST',
+      body: { criteria: weights },
+    })
+  )
+
+export const deleteCriterion = (assessmentId: string, questionId: string, criterionId: string) =>
+  criteriaChanged(
+    assessmentId,
+    questionId,
+    assessmentRequest<void>(`${criteriaPath(assessmentId, questionId)}/${criterionId}`, { method: 'DELETE' })
+  )

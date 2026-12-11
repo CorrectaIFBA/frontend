@@ -422,6 +422,85 @@
 }
 
 /*
+  A criterion's colour. Each criterion takes one entry of a fixed palette by
+  its place in the list (--criterion-hue, --criterion-chroma and
+  --criterion-lift, a lightness offset), so neighbours read apart. `--criterion-fill` paints the bar, the
+  row's spine and the slider; `--criterion-ink` is the hue as text.
+*/
+[data-criterion-hue] {
+  --criterion-fill: oklch(calc(0.6 + var(--criterion-lift, 0)) var(--criterion-chroma, 0.15) var(--criterion-hue));
+  --criterion-ink: oklch(0.47 calc(var(--criterion-chroma, 0.15) - 0.01) var(--criterion-hue));
+}
+
+.dark [data-criterion-hue] {
+  --criterion-fill: oklch(calc(0.7 + var(--criterion-lift, 0) / 2) var(--criterion-chroma, 0.15) var(--criterion-hue));
+  --criterion-ink: oklch(0.8 calc(var(--criterion-chroma, 0.15) - 0.03) var(--criterion-hue));
+}
+
+/* A criterion's rating bar grows from empty when its list opens. */
+@keyframes criterion-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* A range input whose filled part takes the criterion's colour, or the accent outside a criterion. */
+.weight-slider {
+  --weight-color: var(--criterion-fill, var(--primary));
+  appearance: none;
+  height: 1.25rem;
+  background: transparent;
+  cursor: pointer;
+}
+
+.weight-slider::-webkit-slider-runnable-track {
+  height: 0.375rem;
+  border-radius: 9999px;
+  background: linear-gradient(to right, var(--weight-color) var(--weight-fill), var(--muted) var(--weight-fill));
+}
+
+.weight-slider::-moz-range-track {
+  height: 0.375rem;
+  border-radius: 9999px;
+  background: linear-gradient(to right, var(--weight-color) var(--weight-fill), var(--muted) var(--weight-fill));
+}
+
+.weight-slider::-webkit-slider-thumb {
+  appearance: none;
+  margin-top: -0.3125rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 9999px;
+  border: 2px solid var(--weight-color);
+  background: var(--card);
+  transition: scale 120ms ease-out;
+}
+
+.weight-slider::-moz-range-thumb {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 9999px;
+  border: 2px solid var(--weight-color);
+  background: var(--card);
+}
+
+.weight-slider:active::-webkit-slider-thumb {
+  scale: 1.15;
+}
+
+.weight-slider:focus-visible {
+  outline: none;
+}
+
+.weight-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent);
+}
+
+.weight-slider:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent);
+}
+
+/*
   A cohort's colour. Each cohort takes one hue from its id (--cohort-hue);
   lightness and chroma stay fixed, so covers sit together like notebook
   spines on a shelf. `--cohort-ink` is the hue as text or a rule,

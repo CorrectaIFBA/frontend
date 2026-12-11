@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { QuestionEditor } from '@/features/edit-question'
+import { CriteriaPanel } from '@/features/manage-criteria'
 import { TestcasePanel } from '@/features/manage-testcases'
 import { type Assessment, questionsQueryOptions } from '@/shared/api/assessments'
 import { errorMessage } from '@/shared/api/errors'
@@ -30,6 +31,7 @@ export function QuestionEditorPage({ assessment, questionSlug }: { assessment: A
       />
       {/* Saved on their own, apart from the question form above. */}
       <TestcasePanel assessmentId={assessment.id} questionId={question.id} />
+      <CriteriaPanel assessmentId={assessment.id} maximumGrade={question.maximumGrade} questionId={question.id} />
     </>
   )
 }
