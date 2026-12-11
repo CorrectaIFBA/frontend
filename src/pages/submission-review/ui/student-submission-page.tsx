@@ -5,6 +5,7 @@ import { Navigate, getRouteApi, useRouterState } from '@tanstack/react-router'
 import { useCohortView } from '@/entities/cohort'
 import { AccountAvatar } from '@/entities/profile'
 import { GradeSheet } from '@/features/grade-attempt'
+import { ReevaluateDialog } from '@/features/reevaluate-submission'
 import { GradeTotal, summarizeGrades } from '@/entities/grade'
 import { ReviewBackLink } from '@/pages/submission-review/ui/review-back-link'
 import { useSubmissionSteps } from '@/pages/submission-review/model/use-submission-steps'
@@ -18,6 +19,9 @@ import { studentGradesQueryOptions } from '@/shared/api/grades'
 import { submittedWorkspacesQueryOptions } from '@/shared/api/workspaces'
 import { Button } from '@/shared/ui/button'
 import { SolveSkeleton, SubmissionReview, useSubmissionResults } from '@/widgets/solve'
+
+/** How long the page keeps asking for results after a re-evaluation, until the new run shows as queued. */
+const REEVALUATION_WATCH_MS = 20_000
 
 const route = getRouteApi('/_app/classes/$cohortRef/activities/$assessmentSlug/submissions/$sessionId')
 
@@ -43,7 +47,8 @@ export function StudentSubmissionPage() {
     ...submittedWorkspacesQueryOptions(assessmentId, studentProfileId),
     enabled: Boolean(studentProfileId),
   })
-  const results = useSubmissionResults(assessmentId, studentProfileId, workspaces.data, Boolean(studentProfileId))
+  const [pollsResultsUntil, setPollsResultsUntil] = useState(0)
+  const results = useSubmissionResults(assessmentId, studentProfileId, workspaces.data, Boolean(studentProfileId), pollsResultsUntil)
   const params = { cohortRef: cohortAddress(cohort), assessmentSlug }
   const steps = useSubmissionSteps(isFaculty ? assessmentId : '', sessionId, rosterOrder)
   const [isGrading, setIsGrading] = useState(false)
@@ -70,6 +75,12 @@ export function StudentSubmissionPage() {
                 summary={summarizeGrades(questions.data, new Map(grades.data.map((grade) => [grade.questionId, grade])))}
               />
             ) : null}
+            <ReevaluateDialog
+              assessmentId={assessment.data.id}
+              onRequested={() => setPollsResultsUntil(Date.now() + REEVALUATION_WATCH_MS)}
+              studentName={name}
+              studentProfileId={session.data.studentProfileId}
+            />
             <Button onClick={() => setIsGrading(true)} size="sm">
               <ClipboardPen />
               Atribuir notas

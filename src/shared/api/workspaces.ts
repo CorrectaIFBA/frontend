@@ -129,6 +129,29 @@ export const postRun = (workspaceId: string, ifMatch: string) =>
 export const postAssessmentSubmission = (assessmentId: string) =>
   workspaceRequest<void>(`/workspaces/assessment/${assessmentId}/submissions`, { method: 'POST' })
 
+/** A part of a final evaluation: the test cases, or the criteria the LLM rates. */
+export type EvaluationPart = 'TEST_CASES' | 'CRITERIA'
+
+/**
+ * Faculty of the cohort: evaluates a student's attempt again, the latest
+ * submission of every question. Runs in the background; the results replace
+ * the earlier ones as they come. `clearGrades` also clears the student's grades.
+ */
+export async function postReevaluation(
+  assessmentId: string,
+  studentProfileId: string,
+  parts: EvaluationPart[],
+  clearGrades: boolean
+) {
+  const response = await workspaceRequest<{ questionCount: number }>(`/workspaces/assessment/${assessmentId}/reevaluations`, {
+    method: 'POST',
+    body: { profileId: studentProfileId, parts, clearGrades },
+  })
+  if (!response.ok) throw response.body
+
+  return response.body
+}
+
 /**
  * The submitted code of every question of an activity. Students read their
  * own; faculty of the cohort pass the student's profile.
