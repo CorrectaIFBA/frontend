@@ -64,12 +64,12 @@ export function QuestionWorkspace({ question, number }: { question: AssessmentQu
   }
 
   const onPaste = ({ blocked }: { blocked: boolean }) => {
-    if (blocked) toast.error('Esta questão só permite colar trechos do seu próprio código.')
+    if (blocked) toast.error('Esta questão só permite colar trechos do seu próprio código ou do enunciado.')
   }
 
   const pasteNote = !question.allowCopyPasting ? (
     <p className="inline-flex items-center gap-1.5 text-muted-foreground text-xs">
-      <ClipboardX className="size-3.5" /> Só é permitido colar trechos do seu próprio código.
+      <ClipboardX className="size-3.5" /> Só é permitido colar trechos do seu próprio código ou do enunciado.
     </p>
   ) : null
 

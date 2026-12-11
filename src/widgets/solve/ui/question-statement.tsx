@@ -2,6 +2,7 @@ import { Lock, LockOpen, PanelLeftClose } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
 import { formatGrade } from '@/entities/assessment'
 import type { AssessmentQuestion } from '@/shared/api/assessments'
+import { copySelectionAsSnippet } from '@/shared/editor/copied-snippets'
 import { cn } from '@/shared/lib/cn'
 import { Markdown } from '@/shared/ui/markdown'
 import type { StatementFoldCountdown as Countdown } from '@/widgets/solve/model/use-statement-fold'
@@ -27,7 +28,11 @@ type QuestionStatementProps = {
   footer?: ReactNode
 }
 
-/** The statement column left of the editor. The statement scrolls; the footer stays at the bottom. */
+/*
+  The statement column left of the editor. The statement scrolls; the footer
+  stays at the bottom. Text copied from it may always be pasted into the
+  editor, even where pasting is otherwise blocked.
+*/
 export function QuestionStatement({
   question,
   number,
@@ -44,6 +49,7 @@ export function QuestionStatement({
   return (
     <aside
       className="flex max-h-[40svh] shrink-0 flex-col border-border border-b animate-in fade-in-0 slide-in-from-left-2 duration-200 ease-out motion-reduce:animate-none md:max-h-none md:w-(--statement-width) md:border-r md:border-b-0"
+      onCopy={copySelectionAsSnippet}
       style={{ '--statement-width': `${width}px` } as CSSProperties}
       {...handlers}
     >

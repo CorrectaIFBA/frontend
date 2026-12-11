@@ -20,3 +20,18 @@ export function isCopiedSnippet(text: string) {
 
   return Boolean(snippet) && snippets.has(snippet)
 }
+
+/*
+  Copies the selection as plain text and remembers it, so it may be pasted
+  into an editor that blocks outside code. The clipboard gets exactly the
+  remembered text, never a rendering of it that would no longer match.
+*/
+export function copySelectionAsSnippet(event: { clipboardData: DataTransfer; preventDefault: () => void }) {
+  const text = window.getSelection()?.toString() ?? ''
+
+  if (!text) return
+
+  event.clipboardData.setData('text/plain', text)
+  event.preventDefault()
+  rememberSnippet(text)
+}
