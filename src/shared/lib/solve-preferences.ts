@@ -52,3 +52,34 @@ export function rememberTestcasesWidth(width: number) {
 export function rememberTestcasesPinned(pinned: boolean) {
   write(() => localStorage, 'correcta:testcases-panel', pinned ? 'pinned' : 'hidden')
 }
+
+/** Where the statement is folded: the student's coding and review pages, or faculty reviewing submissions. */
+export type StatementScope = 'solve' | 'review'
+
+/** Whether the statement was left folded; open until it is folded once. */
+export function statementFolded(scope: StatementScope): boolean {
+  return read(() => localStorage, `correcta:statement-folded:${scope}`) === 'folded'
+}
+
+export function rememberStatementFolded(scope: StatementScope, folded: boolean) {
+  write(() => localStorage, `correcta:statement-folded:${scope}`, folded ? 'folded' : 'open')
+}
+
+/** Whether faculty locked the statement open, so it does not fold by itself. */
+export function statementLocked(): boolean {
+  return read(() => localStorage, 'correcta:review-statement-locked') === 'locked'
+}
+
+export function rememberStatementLocked(locked: boolean) {
+  write(() => localStorage, 'correcta:review-statement-locked', locked ? 'locked' : 'unlocked')
+}
+
+/** Width the statement column was dragged to, in pixels; `null` until it is. */
+export function statementWidth(): number | null {
+  const value = Number(read(() => localStorage, 'correcta:statement-width'))
+  return Number.isFinite(value) && value > 0 ? value : null
+}
+
+export function rememberStatementWidth(width: number) {
+  write(() => localStorage, 'correcta:statement-width', String(Math.round(width)))
+}
