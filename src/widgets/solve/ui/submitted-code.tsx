@@ -1,16 +1,36 @@
 import { FileX } from 'lucide-react'
+import type { ReactNode } from 'react'
 import type { ProgrammingLanguage } from '@/shared/api/assessments'
 import type { SubmittedWorkspace } from '@/shared/api/workspaces'
 import { CodeEditor } from '@/shared/editor/code-editor'
+import type { CodeMark, CodeReveal, RenderCodeMarkHover } from '@/shared/editor/code-marks'
 import { dateTimeFormat } from '@/shared/lib/date-format'
 
 type SubmittedCodeProps = {
   workspace: SubmittedWorkspace | undefined
   number: number
+  /** Places the evidences of the criteria point to, tinted in each criterion's colour. */
+  marks?: CodeMark[]
+  renderMarkHover?: RenderCodeMarkHover
+  reveal?: CodeReveal | null
+  /** Marks of the criteria hovered in the list. */
+  highlightedMarkIds?: string[]
+  onHoverMarks?: (markIds: string[]) => void
+  /** Beside the read-only note: controls over the marks. */
+  toolbar?: ReactNode
 }
 
 /** The code handed in for one question, read-only, in the coding page's editor. */
-export function SubmittedCode({ workspace, number }: SubmittedCodeProps) {
+export function SubmittedCode({
+  workspace,
+  number,
+  marks,
+  renderMarkHover,
+  reveal,
+  highlightedMarkIds,
+  onHoverMarks,
+  toolbar,
+}: SubmittedCodeProps) {
   const draft = workspace?.currentDraft
 
   return (
@@ -22,15 +42,23 @@ export function SubmittedCode({ workspace, number }: SubmittedCodeProps) {
             Versão {draft.revision}, salva em {dateTimeFormat.format(new Date(draft.createdAt))}
           </span>
         ) : null}
-        <span className="ml-auto text-muted-foreground">Somente leitura</span>
+        <span className="ml-auto flex items-center gap-3">
+          {toolbar}
+          <span className="text-muted-foreground">Somente leitura</span>
+        </span>
       </div>
       {draft ? (
         <CodeEditor
           ariaLabel={`Código enviado na questão ${number}`}
           className="min-h-0 flex-1"
           height="100%"
+          highlightedMarkIds={highlightedMarkIds}
           language={draft.language as ProgrammingLanguage}
+          marks={marks}
+          onHoverMarks={onHoverMarks}
           readOnly
+          renderMarkHover={renderMarkHover}
+          reveal={reveal}
           value={draft.sourceCode}
         />
       ) : (

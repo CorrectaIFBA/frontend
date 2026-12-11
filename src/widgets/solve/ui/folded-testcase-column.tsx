@@ -1,18 +1,23 @@
 import { ListChecks, XCircle } from 'lucide-react'
 import { ResultDots } from '@/entities/evaluation'
 import type { PreviewExecution } from '@/shared/api/evaluations'
+import { cn } from '@/shared/lib/cn'
 
 type FoldedTestcaseColumnProps = {
   execution: PreviewExecution | null
   compileFailed: boolean
   onOpen: () => void
+  className?: string
 }
 
-export function FoldedTestcaseColumn({ execution, compileFailed, onOpen }: FoldedTestcaseColumnProps) {
+export function FoldedTestcaseColumn({ execution, compileFailed, onOpen, className }: FoldedTestcaseColumnProps) {
   return (
     <button
       aria-label="Mostrar casos de teste"
-      className="flex h-9 w-full items-center gap-2 px-3 text-left text-muted-foreground text-xs transition-colors hover:bg-accent/50 hover:text-foreground md:h-full md:flex-col md:px-0 md:py-3"
+      className={cn(
+        'flex h-9 w-full items-center gap-2 px-3 text-left text-muted-foreground text-xs transition-colors hover:bg-accent/50 hover:text-foreground md:h-full md:flex-col md:px-0 md:py-3',
+        className
+      )}
       onClick={onOpen}
       title="Mostrar casos de teste"
       type="button"

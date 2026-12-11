@@ -1,34 +1,28 @@
-import { ChevronsDownUp, ChevronsUpDown, ListChecks, PanelRightClose } from 'lucide-react'
+import { ListChecks, PanelRightClose } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { Button } from '@/shared/ui/button'
 import type { OpenCasesState } from '@/widgets/solve/model/use-open-cases'
+import { ToggleAllCasesButton } from '@/widgets/solve/ui/toggle-all-cases-button'
 
 type TestcaseColumnHeaderProps = {
   /** `undefined` while the test cases load. */
   count: number | undefined
   openCases: OpenCasesState
   onFold: () => void
+  /** Beside the count: how far the run has gone, while it runs. */
+  progress?: ReactNode
 }
 
-export function TestcaseColumnHeader({ count, openCases, onFold }: TestcaseColumnHeaderProps) {
-  const toggleAllLabel = openCases.hasOpen ? 'Recolher todos' : 'Expandir todos'
-
+export function TestcaseColumnHeader({ count, openCases, onFold, progress }: TestcaseColumnHeaderProps) {
   return (
     <div className="flex h-9 shrink-0 items-center gap-2 border-border border-b px-3 text-xs">
       <ListChecks className="size-4 text-muted-foreground" />
       <span className="font-semibold text-[13px]">Casos de teste</span>
       {count !== undefined ? <span className="text-muted-foreground">{count}</span> : null}
-      <Button
-        aria-label={toggleAllLabel}
-        className="ml-auto"
-        disabled={!openCases.canToggleAll}
-        onClick={openCases.toggleAll}
-        size="xs"
-        title={openCases.hasOpen ? 'Recolher todos os casos de teste' : 'Expandir todos os casos de teste'}
-        variant="ghost-muted"
-      >
-        {openCases.hasOpen ? <ChevronsDownUp /> : <ChevronsUpDown />}
-        <span className="hidden @xs:inline">{toggleAllLabel}</span>
-      </Button>
+      {progress}
+      <span className="ml-auto">
+        <ToggleAllCasesButton openCases={openCases} />
+      </span>
       <Button
         aria-label="Ocultar casos de teste"
         onClick={onFold}

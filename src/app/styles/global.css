@@ -348,6 +348,50 @@
   @apply bg-transparent;
 }
 
+/*
+  A thin, rounded scrollbar for floating cards: the thumb floats inside a
+  transparent border, clear of the card's rounded corners, and darkens
+  while held. Firefox, which has no ::-webkit-scrollbar, gets the thin
+  standard one in the same colours. Setting `scrollbar-width` elsewhere
+  would make Chrome drop these rules for its default scrollbar.
+*/
+@utility scrollbar-floating {
+  &::-webkit-scrollbar {
+    width: 14px;
+    height: 14px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    min-height: 32px;
+    border: 4px solid transparent;
+    border-radius: 9999px;
+    background-clip: padding-box;
+    background-color: color-mix(in oklch, var(--foreground) 42%, transparent);
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in oklch, var(--foreground) 60%, transparent);
+  }
+
+  &::-webkit-scrollbar-thumb:active {
+    background-color: color-mix(in oklch, var(--foreground) 72%, transparent);
+  }
+
+  /* A faint lane under the thumb, so the scrollbar reads as one even when the thumb is short. */
+  &::-webkit-scrollbar-track {
+    margin-block: 6px;
+    border: 4px solid transparent;
+    border-radius: 9999px;
+    background-clip: padding-box;
+    background-color: color-mix(in oklch, var(--foreground) 9%, transparent);
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--foreground) 45%, transparent) color-mix(in oklch, var(--foreground) 9%, transparent);
+  }
+}
+
 /* A light band crosses an unfilled slot; only `transform` animates. */
 .skeleton-shimmer {
   position: relative;

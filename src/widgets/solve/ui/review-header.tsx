@@ -1,8 +1,5 @@
 import { Lock } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { LateStatus, SessionStatus } from '@/entities/session'
-import type { SessionSummary } from '@/shared/api/sessions'
-import { dateTimeFormat } from '@/shared/lib/date-format'
 import type { AttemptResult } from '@/widgets/solve/lib/attempt-result'
 import { AttemptResultBadge } from '@/widgets/solve/ui/attempt-result-badge'
 import type { QuestionNavigation } from '@/widgets/solve/model/question-navigation'
@@ -13,7 +10,6 @@ type ReviewHeaderProps = {
   title: string
   navigation: QuestionNavigation
   submittedQuestionIds: Set<string>
-  session: Pick<SessionSummary, 'state' | 'finishedAt' | 'late'>
   /** The way out, left of the title. */
   backLink: ReactNode
   /** Whose answers these are, in the middle. */
@@ -26,12 +22,11 @@ type ReviewHeaderProps = {
   actions?: ReactNode
 }
 
-/* The coding page's header, read-only: the questions, whose answers, and when they were handed in. */
+/* The coding page's header, read-only: the questions, whose answers and the result; the hand-in has its own section. */
 export function ReviewHeader({
   title,
   navigation,
   submittedQuestionIds,
-  session,
   backLink,
   owner,
   attempt,
@@ -72,13 +67,6 @@ export function ReviewHeader({
           ) : (
             <AttemptResultBadge attempt={attempt} />
           )}
-          {session.finishedAt ? (
-            <span className="hidden truncate text-muted-foreground text-xs tabular-nums lg:inline">
-              Encerrada em {dateTimeFormat.format(new Date(session.finishedAt))}
-            </span>
-          ) : null}
-          {session.late ? <LateStatus /> : null}
-          <SessionStatus state={session.state} />
         </div>
       </div>
     </header>

@@ -16,13 +16,19 @@ export function QuestionResultSummary({ entry }: QuestionResultSummaryProps) {
   if (!entry) return null
 
   const result = entry.kind === 'evaluated' ? entry.result : null
-  const isRunning = entry.kind === 'awaiting' || (result !== null && isEvaluationRunning(result))
-  const percentage = entry.kind === 'not-submitted' ? 0 : (result?.percentage ?? null)
+  // Faculty learn when the test cases end, even while the criteria still run: their share is known by then.
+  const testcasesEnded = result?.testCaseEvaluationStatus === 'COMPLETED' && Boolean(result.totalCount)
+  const testcaseShare =
+    testcasesEnded && result?.totalCount ? ((result.passedCount ?? 0) * 100) / result.totalCount : null
+  const isRunning = !testcasesEnded && (entry.kind === 'awaiting' || (result !== null && isEvaluationRunning(result)))
+  const percentage = entry.kind === 'not-submitted' ? 0 : (result?.percentage ?? testcaseShare)
 
   const text =
     entry.kind === 'not-submitted'
       ? 'Nenhum código enviado nesta questão.'
-      : entry.kind === 'awaiting' || result?.status === 'QUEUED'
+      : testcasesEnded && result?.compilationSucceeded !== false && result?.totalCount != null
+        ? `${result.passedCount} de ${result.totalCount} ${result.totalCount === 1 ? 'caso passou' : 'casos passaram'}`
+        : entry.kind === 'awaiting' || result?.status === 'QUEUED'
         ? 'Na fila para avaliação…'
         : result?.status === 'RUNNING'
           ? 'Avaliando…'

@@ -10,8 +10,43 @@ import { authedRequest } from '@/shared/api/session'
 
   Students get the status and the percentage only, and the percentage only
   when the activity shows them their score. The cohort's faculty also
-  get the counts, the compilation outcome and every test case result.
+  get the counts, the compilation outcome, every test case result and the
+  LLM's rating of each criterion.
 */
+
+/** Status of one part of an evaluation. `SKIPPED` when the part did not run, such as criteria on a question without any. */
+export type EvaluationPartStatus = PreviewStatus | 'SKIPPED' | 'AWAITING_REVIEW'
+
+export type CriterionEvidenceType = 'POSITIVE' | 'NEGATIVE' | 'WARNING' | 'INFO'
+
+/** Lines and columns start at 1. Columns are `null` on a range of whole lines. */
+export type SourcePosition = {
+  startLine: number
+  startColumn: number | null
+  endLine: number
+  endColumn: number | null
+}
+
+export type CriterionEvidence = {
+  type: CriterionEvidenceType
+  /** Effect on the rating, from -1 to 1. */
+  impact: number
+  comment: string
+  positions: SourcePosition[]
+}
+
+export type CriterionResult = {
+  criterionId: string
+  /** Title, description and weight as they were when the submission was evaluated. */
+  title: string
+  description: string
+  weight: number
+  /** From 0 to 1; `null` until the LLM rates the criterion. */
+  rating: number | null
+  /** Empty until the LLM rates the criterion; in the order the LLM gave them. */
+  evidences: CriterionEvidence[]
+  completedAt: string | null
+}
 
 export type SubmissionResult = {
   questionId: string
@@ -33,6 +68,14 @@ export type SubmissionResult = {
   errorMessage: string | null
   /** Faculty only, every type. */
   testCases: PreviewTestCase[] | null
+  /** Faculty only: the test case run alone; it ends before or after the criteria. Missing from older servers. */
+  testCaseEvaluationStatus?: EvaluationPartStatus | null
+  /** Faculty only. */
+  criteriaEvaluationStatus: EvaluationPartStatus | null
+  /** Faculty only: why the LLM could not rate the criteria. */
+  criteriaErrorMessage: string | null
+  /** Faculty only, one per criterion of the question. */
+  criteria: CriterionResult[] | null
   evaluatedAt: string
 }
 

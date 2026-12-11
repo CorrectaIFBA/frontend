@@ -17,7 +17,7 @@ type SubmissionReviewProps = {
   workspaces: SubmittedWorkspace[]
   /** Final evaluations; `undefined` while they load or when they could not be read. */
   results: SubmissionResult[] | undefined
-  session: Pick<SessionSummary, 'state' | 'finishedAt' | 'late'>
+  session: Pick<SessionSummary, 'state' | 'startedAt' | 'finishedAt' | 'late'>
   /** From the URL; the first question when missing. */
   questionSlug: string | undefined
   /** Faculty see every test case with its values; students what the coding page showed them. */
@@ -67,7 +67,6 @@ export function SubmissionReview({
         backLink={backLink}
         owner={owner}
         navigation={navigation}
-        session={session}
         submittedQuestionIds={submittedQuestionIds}
         title={assessment.title}
       />
@@ -79,6 +78,7 @@ export function SubmissionReview({
           navigation={navigation}
           number={index + 1}
           question={question}
+          session={session}
           showsEveryTestcase={showsEveryTestcase}
           workspace={workspacesByQuestionId.get(question.id)}
         />

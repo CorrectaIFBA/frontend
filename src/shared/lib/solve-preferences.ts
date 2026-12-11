@@ -74,6 +74,28 @@ export function rememberStatementLocked(locked: boolean) {
   write(() => localStorage, 'correcta:review-statement-locked', locked ? 'locked' : 'unlocked')
 }
 
+/** Whether faculty keep the review column open. Folded until they open it. */
+export function reviewColumnOpen(): boolean {
+  return read(() => localStorage, 'correcta:review-column') === 'open'
+}
+
+export function rememberReviewColumnOpen(open: boolean) {
+  write(() => localStorage, 'correcta:review-column', open ? 'open' : 'folded')
+}
+
+export type ReviewSection = 'testcases' | 'criteria' | 'submission'
+
+/** The section of the review column opened last. */
+export function reviewSection(): ReviewSection {
+  const section = read(() => localStorage, 'correcta:review-section')
+
+  return section === 'criteria' || section === 'submission' ? section : 'testcases'
+}
+
+export function rememberReviewSection(section: ReviewSection) {
+  write(() => localStorage, 'correcta:review-section', section)
+}
+
 /** Width the statement column was dragged to, in pixels; `null` until it is. */
 export function statementWidth(): number | null {
   const value = Number(read(() => localStorage, 'correcta:statement-width'))
@@ -82,4 +104,24 @@ export function statementWidth(): number | null {
 
 export function rememberStatementWidth(width: number) {
   write(() => localStorage, 'correcta:statement-width', String(Math.round(width)))
+}
+
+/** Whether opening a criterion folds the others. On unless faculty turned it off. */
+export function criteriaOneAtATime(): boolean {
+  return read(() => localStorage, 'correcta:criteria-one-at-a-time') !== 'off'
+}
+
+export function rememberCriteriaOneAtATime(isOn: boolean) {
+  write(() => localStorage, 'correcta:criteria-one-at-a-time', isOn ? 'on' : 'off')
+}
+
+/** Which criteria mark the reviewed code: all of them, or only those opened in the list. */
+export type CodeMarksScope = 'all' | 'expanded'
+
+export function codeMarksScope(): CodeMarksScope {
+  return read(() => localStorage, 'correcta:code-marks-scope') === 'expanded' ? 'expanded' : 'all'
+}
+
+export function rememberCodeMarksScope(scope: CodeMarksScope) {
+  write(() => localStorage, 'correcta:code-marks-scope', scope)
 }
