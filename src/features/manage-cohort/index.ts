@@ -1,3 +1,5 @@
+export { STATUS_TRANSITIONS } from './config/status-transitions'
+export type { StatusTransition } from './config/status-transitions'
 export { DeletePanel } from './ui/delete-panel'
 export { DetailsPanel } from './ui/details-panel'
 export { InvitationCodePanel } from './ui/invitation-code-panel'

@@ -1,6 +1,6 @@
-import { Archive, Play, RotateCcw } from 'lucide-react'
 import { COHORT_STATE_LABEL, useCohortView } from '@/entities/cohort'
 import { LIFECYCLE, STATE_MEANING } from '@/features/manage-cohort/config/cohort-lifecycle'
+import { STATUS_TRANSITIONS } from '@/features/manage-cohort/config/status-transitions'
 import { StatusAction } from '@/features/manage-cohort/ui/status-action'
 import { cn } from '@/shared/lib/cn'
 import { Panel } from '@/shared/ui/panel'
@@ -39,38 +39,9 @@ export function StatusPanel() {
 
         {isOwner ? (
           <div className="flex flex-wrap gap-2">
-            {cohort.status === 'DRAFT' ? (
-              <StatusAction
-                description="Estudantes e docentes passam a poder entrar por código ou convite."
-                icon={Play}
-                label="Ativar turma"
-                notice={{ tone: 'attention', message: 'A turma não volta a ser rascunho. Depois de ativada, só pode ser arquivada.' }}
-                success="Turma ativada."
-                target="ACTIVE"
-                title="Ativar turma?"
-              />
-            ) : null}
-            {cohort.status === 'ARCHIVED' ? (
-              <StatusAction
-                description="A turma volta a aceitar membros e alterações."
-                icon={RotateCcw}
-                label="Reativar turma"
-                success="Turma reativada."
-                target="ACTIVE"
-                title="Reativar turma?"
-              />
-            ) : (
-              <StatusAction
-                description="A turma fica somente leitura. Você pode reativá-la depois."
-                destructive
-                notice={{ tone: 'attention', message: 'Códigos e convites deixam de funcionar e ninguém mais entra na turma.' }}
-                icon={Archive}
-                label="Arquivar"
-                success="Turma arquivada."
-                target="ARCHIVED"
-                title="Arquivar turma?"
-              />
-            )}
+            {STATUS_TRANSITIONS[cohort.status].map((transition) => (
+              <StatusAction key={transition.target} {...transition} />
+            ))}
           </div>
         ) : (
           <PanelNote>Só o responsável pela turma muda a situação.</PanelNote>

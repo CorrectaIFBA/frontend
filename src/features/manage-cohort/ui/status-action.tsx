@@ -1,9 +1,8 @@
-import { Play } from 'lucide-react'
 import { useCohortView } from '@/entities/cohort'
-import { changeCohortStatus, type CohortState } from '@/shared/api/cohorts'
+import type { StatusTransition } from '@/features/manage-cohort/config/status-transitions'
+import { changeCohortStatus } from '@/shared/api/cohorts'
 import { Button } from '@/shared/ui/button'
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog'
-import type { ConfirmNoticeProps } from '@/shared/ui/confirm-notice'
 
 export function StatusAction({
   target,
@@ -14,16 +13,7 @@ export function StatusAction({
   icon: Icon,
   destructive,
   notice,
-}: {
-  target: CohortState
-  label: string
-  title: string
-  description: string
-  success: string
-  icon: typeof Play
-  destructive?: boolean
-  notice?: ConfirmNoticeProps
-}) {
+}: StatusTransition) {
   const { cohort } = useCohortView()
 
   return (

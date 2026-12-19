@@ -17,7 +17,8 @@ export function FormDialog({
   children,
   className,
 }: {
-  trigger: ReactNode
+  /** Left out when something else opens the dialog through `open`. */
+  trigger?: ReactNode
   icon?: LucideIcon
   title: string
   description: ReactNode
@@ -29,7 +30,7 @@ export function FormDialog({
 }) {
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
+      {trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
       <DialogContent
         className={cn('flex max-h-[calc(100svh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-lg', className)}
         onOpenAutoFocus={(event) => event.preventDefault()}

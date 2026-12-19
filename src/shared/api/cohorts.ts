@@ -252,6 +252,10 @@ async function changed<T>(request: Promise<T>) {
 export const createCohort = (body: CohortBody) =>
   changed(cohortRequest<Cohort>('/cohorts', { method: 'POST', body }))
 
+/** Copies the cohort and its assessments into a new draft. People and submissions stay behind. */
+export const cloneCohort = (cohortId: string, body: CohortBody) =>
+  changed(cohortRequest<Cohort>(`/cohorts/${cohortId}/clone`, { method: 'POST', body }))
+
 /*
   The cohort is read by its public code, which a rename keeps, so the answer
   is stored as is and only the lists are refreshed. The caller moves to the

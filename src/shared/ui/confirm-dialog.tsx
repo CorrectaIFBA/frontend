@@ -11,7 +11,8 @@ import { FormAlert } from '@/shared/ui/form-alert'
 
 /**
  * Asks before an action that is hard to undo, then runs it and stays open
- * on failure so the reason can be read.
+ * on failure so the reason can be read. Pass `open` and `onOpenChange` to
+ * open it from somewhere other than its trigger, such as a menu item.
  */
 export function ConfirmDialog({
   trigger,
@@ -22,8 +23,10 @@ export function ConfirmDialog({
   destructive,
   notice,
   action,
+  open: controlledOpen,
+  onOpenChange,
 }: {
-  trigger: ReactNode
+  trigger?: ReactNode
   title: string
   description?: ReactNode
   confirmLabel: string
@@ -32,8 +35,17 @@ export function ConfirmDialog({
   /** Irreversibility or attention callout shown under the description. */
   notice?: ConfirmNoticeProps
   action: () => Promise<unknown>
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
 }) {
-  const [open, setOpen] = useState(false)
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false)
+  const open = controlledOpen ?? uncontrolledOpen
+
+  const setOpen = (next: boolean) => {
+    setUncontrolledOpen(next)
+    onOpenChange?.(next)
+  }
+
   const mutation = useMutation({
     mutationFn: action,
     onSuccess: () => {
@@ -50,7 +62,7 @@ export function ConfirmDialog({
       }}
       open={open}
     >
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
+      {trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
       <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-md" showCloseButton={false}>
         <div className="flex items-start gap-4 px-6 pt-6 pb-5">
           <span

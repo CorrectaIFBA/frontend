@@ -76,7 +76,12 @@ export function CohortResults({ list }: CohortResultsProps) {
     <div className={cn('flex flex-col gap-4 transition-opacity', query.isPlaceholderData && 'opacity-55')}>
       <CardGrid>
         {query.data.content.map((cohort) => (
-          <CohortCard cohort={cohort} key={cohort.id} owned={cohort.ownerProfileId === me?.profile.profileId} />
+          <CohortCard
+            cohort={cohort}
+            hasActions={isFaculty}
+            key={cohort.id}
+            owned={cohort.ownerProfileId === me?.profile.profileId}
+          />
         ))}
       </CardGrid>
       {query.data.totalPages > 1 ? (

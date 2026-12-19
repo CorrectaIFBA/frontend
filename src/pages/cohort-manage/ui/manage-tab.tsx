@@ -1,6 +1,7 @@
 import { Navigate } from '@tanstack/react-router'
 import { MailPlus } from 'lucide-react'
 import { useCohortView, CohortNotice } from '@/entities/cohort'
+import { ClonePanel } from '@/features/clone-cohort'
 import { DeletePanel, DetailsPanel, InvitationCodePanel, InvitationsPanel, StatusPanel } from '@/features/manage-cohort'
 import { cohortAddress } from '@/shared/api/cohorts'
 
@@ -26,6 +27,7 @@ export function ManageTab() {
         <div className="flex flex-col gap-4">
           <StatusPanel />
           {active ? <InvitationCodePanel /> : null}
+          <ClonePanel />
           {isOwner && cohort.status === 'DRAFT' ? <DeletePanel /> : null}
         </div>
       </div>
