@@ -44,8 +44,8 @@ export function describeRules(parameters: AssessmentParameters | null, forStuden
 
   rules.push(
     parameters.showCompilationErrors
-      ? { icon: SpellCheck, label: 'Erros visíveis', detail: 'O editor destaca os erros de compilação enquanto o código é escrito.' }
-      : { icon: SpellCheck, label: 'Erros apenas ao compilar', detail: 'Os erros de compilação só aparecem quando o código é executado.' }
+      ? { icon: SpellCheck, label: 'Erros visíveis', detail: 'A saída do compilador aparece quando o código não compila.' }
+      : { icon: SpellCheck, label: 'Erros ocultos', detail: 'Quando o código não compila, só o aviso de falha aparece.' }
   )
 
   if (forStudent) return rules

@@ -10,7 +10,7 @@ import { Skeleton } from '@/shared/ui/skeleton'
 
 const LazyEditor = lazy(() => import('@/shared/editor/code-editor-impl'))
 
-/** The draft code editor: syntax highlighting and completion for the question's language. */
+/** The draft code editor: syntax highlighting for the question's language. */
 export function CodeEditor(props: CodeEditorProps) {
   return (
     <Suspense fallback={<Skeleton className={cn('rounded-none', props.className)} style={{ height: props.height ?? 420 }} />}>

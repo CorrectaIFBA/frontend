@@ -5,15 +5,11 @@ export const IDENTITY_API_URL = (
 ).replace(/\/$/, '')
 
 export const COHORT_API_URL = (
-  import.meta.env.VITE_COHORT_API_URL || '/api/cohort/api/v1'
+  import.meta.env.VITE_COHORT_API_URL || '/api/cohort'
 ).replace(/\/$/, '')
 
 export const ASSESSMENT_API_URL = (
-  import.meta.env.VITE_ASSESSMENT_API_URL || '/api/assessment/api/v1'
-).replace(/\/$/, '')
-
-export const CODE_INTEL_API_URL = (
-  import.meta.env.VITE_CODE_INTEL_API_URL || '/api/code-intel/api/v1'
+  import.meta.env.VITE_ASSESSMENT_API_URL || '/api/assessment'
 ).replace(/\/$/, '')
 
 export type RawRequest = {

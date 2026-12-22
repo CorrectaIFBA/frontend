@@ -8,7 +8,6 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   // The local gateway proxy (local/run proxy). It strips each /api/<module> prefix and sends the request to core-service.
   const coreTarget = env.CORE_SERVICE_PROXY_TARGET || 'http://localhost:8080'
-  const codeIntelTarget = env.CODE_INTEL_SERVICE_PROXY_TARGET || 'http://localhost:8080'
 
   return {
     plugins: [
@@ -44,8 +43,7 @@ export default defineConfig(({ mode }) => {
           },
         },
         /*
-          The other core-service modules trust only the gateway's X-User-*
-          headers. The gateway checks the token before it forwards.
+          The other core-service modules. They read the same JWT.
         */
         '/api/cohort': {
           target: coreTarget,
@@ -83,16 +81,6 @@ export default defineConfig(({ mode }) => {
           target: coreTarget,
           changeOrigin: true,
           ws: true,
-          configure: (proxy) => {
-            proxy.on('proxyReq', (proxyRequest) => {
-              proxyRequest.removeHeader('origin')
-            })
-          },
-        },
-        // C diagnostics and completions, through the same gateway.
-        '/api/code-intel': {
-          target: codeIntelTarget,
-          changeOrigin: true,
           configure: (proxy) => {
             proxy.on('proxyReq', (proxyRequest) => {
               proxyRequest.removeHeader('origin')

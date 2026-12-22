@@ -14,10 +14,8 @@ workspace and evaluation modules. The browser keeps one prefix per module
 (`/api/identity`, `/api/cohort`, `/api/assessment`, `/api/workspace`, `/api/evaluation`).
 In development Vite forwards all five to the local gateway proxy (`local/run proxy`,
 `CORE_SERVICE_PROXY_TARGET`, default `:8080`), with the `Origin` header removed. The
-gateway strips the prefix, authenticates every route except `/api/identity`, adds the
-`X-User-*` headers and forwards to core-service. `/api/code-intel` is a separate service
-(`CODE_INTEL_SERVICE_PROXY_TARGET`). In production set the `VITE_*_API_URL` variables to
-the gateway's public base URLs.
+gateway strips the prefix and forwards to core-service, which reads the JWT itself. In production set
+the `VITE_*_API_URL` variables to `https://api.correcta.live/v1/core`.
 
 ## Routes
 
@@ -33,10 +31,10 @@ the gateway's public base URLs.
 | `/classes/join/$code` | Shared invitation-code link; joins after confirmation. |
 | `/classes/invitation/$cohortId` | Accepts a direct invitation to the cohort. |
 
-The cohort module is called at `/api/cohort/api/v1`.
+The cohort module is called at `/api/cohort`.
 
 Activities (assessments) work the same way: the assessment module is called at
-`/api/assessment/api/v1`. The module lists them one cohort at a time, so they live inside the cohort page.
+`/api/assessment`. The module lists them one cohort at a time, so they live inside the cohort page.
 
 The student's code lives in the workspace module, called at `/api/workspace`. The coding page follows
 `workspace-service/docs/frontend-integration-guide.md`: it opens every question's
@@ -50,7 +48,7 @@ Run results come live from the evaluation module over a WebSocket,
 `/api/evaluation/ws/workspaces/{workspaceId}/previews` (forwarded by Vite, `ws: true`). Browsers cannot send `Authorization` on a
 WebSocket, so `src/lib/api/evaluations.ts` puts the access token in the
 `correcta-access-token` cookie, scoped to the socket's path, just before the upgrade,
-and clears it once the socket opens. The gateway reads it there. The page side is in
+and clears it once the socket opens. core-service reads it there. The page side is in
 `src/components/assessments/use-preview-execution.ts` and `preview-results.tsx`.
 
 ## Session model (`src/lib/auth`)

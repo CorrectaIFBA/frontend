@@ -23,7 +23,7 @@ import { TestcaseColumn } from '@/widgets/solve/ui/testcase-column'
   statement column can be dragged wider or narrower.
 */
 export function QuestionWorkspace({ question, number }: { question: AssessmentQuestion; number: number }) {
-  const { assessment, coding, markWritten, syncers } = useSolve()
+  const { coding, markWritten, syncers } = useSolve()
   const { session } = coding
   const syncer = syncers.get(question.id)
   const sync = useSyncState(syncer)
@@ -147,8 +147,6 @@ export function QuestionWorkspace({ question, number }: { question: AssessmentQu
         <CodeEditor
           ariaLabel={`Código da questão ${number}`}
           blockPaste={!question.allowCopyPasting}
-          // Faculty decide whether errors show while writing; off, they wait for the submission.
-          diagnostics={running && (assessment.parameters?.showCompilationErrors ?? true)}
           className="min-h-0 flex-1"
           height="100%"
           language={question.codeDrafts[0]?.language ?? 'C'}

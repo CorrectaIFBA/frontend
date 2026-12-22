@@ -7,7 +7,7 @@ export const TOGGLES: { name: Toggle; label: string; hint: string; dependsOn?: T
   {
     name: 'showCompilationErrors',
     label: 'Mostrar erros de compilação',
-    hint: 'Sublinha os erros no editor durante a escrita.',
+    hint: 'O estudante vê a saída do compilador quando o código não compila.',
   },
   {
     name: 'canBeSubmittedAfterDueDate',

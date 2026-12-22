@@ -6,7 +6,7 @@ import { CodeMarkHoverCard } from '@/shared/editor/code-mark-hover-card'
 import type { CodeMark, CodeReveal, RenderCodeMarkHover } from '@/shared/editor/code-marks'
 import { FONT } from '@/shared/editor/editor-font'
 import { MONACO_LANGUAGE } from '@/shared/editor/languages'
-import { monaco, watchDiagnostics } from '@/shared/editor/monaco'
+import { monaco } from '@/shared/editor/monaco'
 import { useCodeMarkHover } from '@/shared/editor/use-code-mark-hover'
 import { type PasteReport, usePasteGuard } from '@/shared/editor/use-paste-guard'
 import { cn } from '@/shared/lib/cn'
@@ -26,8 +26,6 @@ export type CodeEditorProps = {
    * A barrier for the interface, not a security boundary.
    */
   blockPaste?: boolean
-  /** Underlines clang's errors and warnings as the code changes. */
-  diagnostics?: boolean
   /** Every paste or drop into the editor, refused or not. */
   onPaste?: (paste: PasteReport) => void
   /** Tinted stretches of code. */
@@ -52,7 +50,6 @@ export default function CodeEditorImpl({
   className,
   blockPaste,
   onPaste,
-  diagnostics = false,
   marks,
   renderMarkHover,
   reveal,
@@ -70,16 +67,6 @@ export default function CodeEditorImpl({
   onHoverMarksRef.current = onHoverMarks
 
   usePasteGuard(frame, { blockPaste, onPaste })
-
-  const diagnosticsOn = useRef(diagnostics)
-  diagnosticsOn.current = diagnostics
-  const watcher = useRef<ReturnType<typeof watchDiagnostics> | null>(null)
-
-  useEffect(() => () => watcher.current?.dispose(), [])
-  // Turning them off clears the marks at once; turning them on asks again.
-  useEffect(() => {
-    watcher.current?.refresh()
-  }, [diagnostics])
 
   useEffect(() => {
     const model = editor?.getModel()
@@ -121,10 +108,7 @@ export default function CodeEditorImpl({
   return (
     <div className={cn('overflow-hidden', className)} ref={frame} style={{ height }}>
       <Editor
-        onMount={(mounted) => {
-          setEditor(mounted)
-          if (!readOnly) watcher.current = watchDiagnostics(mounted, () => diagnosticsOn.current)
-        }}
+        onMount={setEditor}
         language={MONACO_LANGUAGE[language]}
         loading={null}
         onChange={(next) => onChange?.(next ?? '')}
@@ -145,11 +129,9 @@ export default function CodeEditorImpl({
           automaticLayout: true,
           padding: { top: 12, bottom: 12 },
           renderLineHighlight: readOnly ? 'none' : 'line',
-          quickSuggestions: { other: true, comments: false, strings: false },
-          suggestOnTriggerCharacters: true,
-          wordBasedSuggestions: 'currentDocument',
-          tabCompletion: 'on',
-          snippetSuggestions: 'inline',
+          // Monaco suggests words from the document by default.
+          quickSuggestions: false,
+          wordBasedSuggestions: 'off',
           bracketPairColorization: { enabled: true },
           guides: { indentation: true, bracketPairs: false },
           // With marks, the scrollbar shows where each one sits in the whole code.

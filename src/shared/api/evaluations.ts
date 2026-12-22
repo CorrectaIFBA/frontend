@@ -16,7 +16,7 @@ import { tokenManager } from '@/shared/api/token-manager'
 
 export const EVALUATION_API_URL = (import.meta.env.VITE_EVALUATION_API_URL || '/api/evaluation').replace(/\/$/, '')
 
-/** Read by the gateway on the upgrade request, where browsers cannot send `Authorization`. */
+/** Read by core-service on the upgrade request, where browsers cannot send `Authorization`. */
 const ACCESS_TOKEN_COOKIE = 'correcta-access-token'
 
 export type PreviewStatus = 'QUEUED' | 'RUNNING' | 'COMPLETED' | 'FAILED' | 'CANCELLED'
@@ -75,9 +75,12 @@ function previewSocketUrl(workspaceId: string) {
   return url
 }
 
-function writeTokenCookie(path: string, token: string, maxAgeSeconds: number) {
+function writeTokenCookie(url: URL, token: string, maxAgeSeconds: number) {
   const secure = window.location.protocol === 'https:' ? '; Secure' : ''
-  document.cookie = `${ACCESS_TOKEN_COOKIE}=${token}; Path=${path}; Max-Age=${maxAgeSeconds}; SameSite=Strict${secure}`
+  // In production the API is on a subdomain of the page's host, which only a Domain cookie reaches.
+  const domain = url.hostname === window.location.hostname ? '' : `; Domain=${window.location.hostname}`
+
+  document.cookie = `${ACCESS_TOKEN_COOKIE}=${token}; Path=${url.pathname}; Max-Age=${maxAgeSeconds}; SameSite=Strict${secure}${domain}`
 }
 
 /**
@@ -98,9 +101,9 @@ export async function openPreviewSocket(workspaceId: string, abandoned: () => bo
   const token = await tokenManager.getAccessToken(accountId)
   if (abandoned()) return null
 
-  writeTokenCookie(url.pathname, token, 30)
+  writeTokenCookie(url, token, 30)
   const socket = new WebSocket(url)
-  socket.addEventListener('open', () => writeTokenCookie(url.pathname, '', 0), { once: true })
+  socket.addEventListener('open', () => writeTokenCookie(url, '', 0), { once: true })
   return socket
 }
 
