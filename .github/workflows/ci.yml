@@ -1,0 +1,25 @@
+name: ci
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    # GitHub-hosted on purpose: this repository is public, and a pull request from a fork
+    # must not run its code on the production host (correcta-prod).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: "1.4"
+      - run: bun install --frozen-lockfile
+      # `build` is `tsc -b && vite build`, so this typechecks too.
+      - run: bun run build
