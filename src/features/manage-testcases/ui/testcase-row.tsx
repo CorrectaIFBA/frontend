@@ -110,6 +110,7 @@ export function TestcaseRow({
             <ConfirmDialog
               action={() => deleteTestcases(assessmentId, testcase.questionId, [testcase.id])}
               confirmLabel="Excluir"
+              description="O resultado deste caso também é removido dos envios já avaliados."
               destructive
               notice={{ tone: 'irreversible' }}
               successMessage="Caso de teste excluído."

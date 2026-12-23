@@ -88,7 +88,7 @@ export function CriterionRow({
         <ConfirmDialog
           action={() => deleteCriterion(assessmentId, criterion.questionId, criterion.id)}
           confirmLabel="Excluir"
-          description={criterion.title}
+          description={`${criterion.title}. O resultado deste critério também é removido dos envios já avaliados.`}
           destructive
           notice={{ tone: 'irreversible' }}
           successMessage="Critério excluído."

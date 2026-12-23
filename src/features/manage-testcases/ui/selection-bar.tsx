@@ -52,7 +52,7 @@ export function SelectionBar({
                 onClear()
               }}
               confirmLabel={count === 1 ? 'Excluir caso' : `Excluir ${count} casos`}
-              description="A entrada e a saída esperada são apagadas."
+              description="A entrada, a saída esperada e os resultados nos envios já avaliados são apagados."
               destructive
               notice={{ tone: 'irreversible' }}
               successMessage={count === 1 ? 'Caso de teste excluído.' : `${count} casos de teste excluídos.`}
